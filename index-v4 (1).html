@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>СНТ Кафе</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{background:#121212;color:#fff;margin:0;padding:16px;padding-bottom:80px}
+.header{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#888;margin-bottom:14px}
+.btn-logout{background:#2b2d42;color:#adb5bd;padding:6px 12px;font-size:12px;border-radius:8px;border:1px solid #444}
+.card{background:#1e1e1e;border-radius:18px;padding:18px;text-align:center;border:1px solid #333;margin-bottom:14px}
+.address{font-size:24px;font-weight:800;color:#4dabf7;margin-bottom:4px}
+.balance{font-size:44px;font-weight:900;margin:4px 0 14px}
+.menu-title{font-size:12px;color:#888;text-transform:uppercase;margin-bottom:8px;text-align:left}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.btn-dish{background:#e67700;padding:12px 8px;font-size:14px;border-radius:12px;line-height:1.2}
+.btn-add-dish{background:#2b2d42;border:1px dashed #6c757d;color:#adb5bd;padding:10px;font-size:13px;width:100%;margin-bottom:14px;border-radius:10px}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:none;border-radius:12px;padding:15px 10px;font-size:16px;font-weight:700;color:#fff;cursor:pointer}
+button:active{transform:scale(0.97)}
+.btn-add{background:#2b8a3e}
+.btn-sub{background:#c92a2a}
+.btn-print{background:#1864ab;width:100%;margin-bottom:8px;padding:13px;font-size:15px}
+.btn-nfc{background:#1864ab;width:100%;margin-bottom:8px;padding:13px}
+.btn-new{background:#343a40;width:100%;padding:12px;font-size:14px}
+.btn-export{background:#2b2d42;border:1px solid #4a4e69;width:100%;padding:11px;margin-top:10px;font-size:14px;color:#ced4da}
+.btn-clear-hist{background:transparent;border:1px solid #5c2b2b;width:100%;padding:10px;margin-top:8px;font-size:13px;color:#ff8787}
+select,input{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#252525;color:#fff;font-size:16px;margin-bottom:10px}
+.history{background:#1e1e1e;border-radius:16px;padding:14px;border:1px solid #333;margin-top:14px}
+.filter-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:10px;background:#141414;padding:4px;border-radius:10px}
+.tab-btn{background:transparent;color:#888;padding:8px 2px;font-size:13px;border-radius:7px}
+.tab-btn.active{background:#343a40;color:#fff}
+.stats-box{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#161616;padding:10px;border-radius:10px;margin-bottom:10px;text-align:center}
+.stat-title{font-size:11px;color:#888}
+.stat-val-sub{font-size:17px;font-weight:800;color:#ff6b6b}
+.stat-val-add{font-size:17px;font-weight:800;color:#51cf66}
+.only-sub-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#ccc;margin-bottom:8px}
+.only-sub-row input{width:auto;margin:0}
+.log-item{padding:8px 0;border-bottom:1px solid #2c2c2c;font-size:13px}
+.log-client{font-weight:700;color:#4dabf7;display:block}
+.log-plus{color:#51cf66}
+.log-minus{color:#ff6b6b}
+.floating-check{position:fixed;bottom:14px;left:16px;right:16px;background:#f59f00;color:#000;padding:16px;border-radius:16px;font-size:17px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,0.6);display:none;justify-content:space-between;align-items:center;z-index:50}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);justify-content:center;align-items:center;padding:16px;z-index:99}
+.modal-content{background:#222;padding:20px;border-radius:18px;width:100%;max-width:350px;text-align:center}
+.receipt-paper{background:#f8f9fa;color:#111;padding:18px;border-radius:12px;text-align:left;font-family:monospace;margin-bottom:14px;border-top:4px dashed #adb5bd;border-bottom:4px dashed #adb5bd}
+.receipt-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed #ccc;font-size:14px}
+.receipt-total{display:flex;justify-content:space-between;font-size:18px;font-weight:900;margin-top:10px;padding-top:8px;border-top:2px solid #111}
+.btn-qty{background:#dee2e6;color:#111;padding:2px 8px;font-size:14px;border-radius:4px;margin-left:4px}
+.dish-manage-item{display:flex;justify-content:space-between;align-items:center;background:#2a2a2a;padding:8px 12px;border-radius:8px;margin-bottom:6px;font-size:14px}
+.btn-del{background:#c92a2a;padding:4px 10px;font-size:12px;border-radius:6px}
+.auth-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:#121212;display:flex;justify-content:center;align-items:center;padding:16px;z-index:999}
+.auth-box{background:#1e1e1e;padding:24px;border-radius:20px;width:100%;max-width:340px;border:1px solid #333;text-align:center}
+.auth-err{color:#ff6b6b;font-size:13px;margin-bottom:10px;min-height:18px}
+
+@media print {
+  body * { visibility: hidden !important; }
+  #receiptPaper, #receiptPaper * { visibility: visible !important; }
+  #receiptModal { display: block !important; position: static !important; background: none !important; padding: 0 !important; }
+  #receiptPaper {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 80mm !important;
+    margin: 0 !important;
+    padding: 10px !important;
+    background: #fff !important;
+    color: #000 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .btn-qty, .no-print { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="auth-overlay" id="authScreen">
+<div class="auth-box">
+<div style="font-size:28px;margin-bottom:6px">🔒</div>
+<h3 style="margin:0 0 16px;color:#fff">Вход в кассу СНТ</h3>
+<input type="text" id="loginInput" placeholder="Логин" autocomplete="username">
+<input type="password" id="passInput" placeholder="Пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter')tryLogin()">
+<div class="auth-err" id="authErr"></div>
+<button class="btn-add" style="width:100%;padding:14px" onclick="tryLogin()">ВОЙТИ</button>
+</div>
+</div>
+
+<div id="appWrap" style="display:none">
+<div class="header">
+<span>🍔 МИНИ-КАФЕ СНТ</span>
+<button class="btn-logout" onclick="logout()">Выйти</button>
+</div>
+<select id="clientSelect" onchange="selectClient()"></select>
+<div class="card" id="clientCard">
+<div class="address" id="clientName">АРТИЛЛЕРИСТОВ 23</div>
+<div style="font-size:13px;color:#aaa">Баланс</div>
+<div class="balance"><span id="clientBalance">0</span> ₽</div>
+<div class="menu-title">Меню (добавить в чек):</div>
+<div class="menu-grid" id="menuGrid"></div>
+<button class="btn-add-dish" onclick="openMenuModal()">⚙️ Добавить / удалить блюда</button>
+<div class="btn-grid">
+<button class="btn-add" onclick="openModal('add')">+ ПОПОЛНИТЬ</button>
+<button class="btn-sub" onclick="openModal('sub')">- СПИСАТЬ</button>
+</div>
+</div>
+<button class="btn-nfc" onclick="scanNFC()">📡 Приложить NFC-карту</button>
+<button class="btn-new" onclick="addNewClient()">+ Добавить участок / карту</button>
+<div class="history">
+<div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;color:#aaa">
+<span>Отчет по всем картам</span>
+<span id="totalCount">0 зап.</span>
+</div>
+<div class="filter-tabs">
+<button class="tab-btn active" id="tab-month" onclick="setPeriod('month')">За месяц</button>
+<button class="tab-btn" id="tab-year" onclick="setPeriod('year')">За год</button>
+<button class="tab-btn" id="tab-all" onclick="setPeriod('all')">За всё время</button>
+</div>
+<div class="stats-box">
+<div><div class="stat-title">ВСЕГО СПИСАНО</div><div class="stat-val-sub" id="sumSub">0 ₽</div></div>
+<div><div class="stat-title">ВСЕГО ПОПОЛНЕНО</div><div class="stat-val-add" id="sumAdd">0 ₽</div></div>
+</div>
+<label class="only-sub-row">
+<input type="checkbox" id="onlySubCheck" onchange="render()">
+<span>Показать только списания</span>
+</label>
+<div id="historyList"></div>
+<button class="btn-export" onclick="copyReport()">📋 Скопировать отчет за период</button>
+<button class="btn-clear-hist" onclick="clearHistory()">🗑️ Очистить историю и сбросить балансы</button>
+</div>
+<button class="floating-check" id="floatingCheck" onclick="openReceiptModal()">
+<span>🧾 ПОКАЗАТЬ ЧЕК (<span id="checkCount">0</span>)</span>
+<span><span id="checkTotal">0</span> ₽ ▲</span>
+</button>
+<div class="modal" id="receiptModal">
+<div class="modal-content">
+<div class="receipt-paper" id="receiptPaper">
+<div style="text-align:center;font-weight:bold;font-size:16px;margin-bottom:4px">МИНИ-КАФЕ СНТ</div>
+<div style="text-align:center;font-size:12px;color:#555;margin-bottom:2px">Карта: <b id="receiptClient"></b></div>
+<div style="text-align:center;font-size:11px;color:#666;margin-bottom:10px" id="receiptDate"></div>
+<div id="receiptItems"></div>
+<div class="receipt-total">
+<span>ИТОГО:</span>
+<span><span id="receiptSum">0</span> ₽</span>
+</div>
+<div style="text-align:center;font-size:11px;color:#666;margin-top:10px">Спасибо за покупку!</div>
+</div>
+<button class="btn-add no-print" style="width:100%;margin-bottom:8px;padding:15px" onclick="payReceipt()">✅ ОПЛАТИТЬ С КАРТЫ</button>
+<button class="btn-print no-print" onclick="printReceipt()">🖨️ ПЕЧАТЬ ЧЕКА</button>
+<div class="btn-grid no-print">
+<button style="background:#555;padding:12px" onclick="closeReceiptModal()">Свернуть</button>
+<button class="btn-sub" style="padding:12px" onclick="clearReceipt()">Очистить</button>
+</div>
+</div>
+</div>
+<div class="modal" id="amountModal">
+<div class="modal-content">
+<h3 id="modalTitle" style="margin-top:0">Сумма</h3>
+<select id="methodSelect"></select>
+<input type="number" id="amountInput" placeholder="Сумма (руб.)" inputmode="numeric">
+<div class="btn-grid">
+<button style="background:#555" onclick="closeModal()">Отмена</button>
+<button id="confirmBtn" class="btn-add" onclick="confirmAction()">ОК</button>
+</div>
+</div>
+</div>
+<div class="modal" id="menuModal">
+<div class="modal-content">
+<h3 style="margin-top:0">Управление меню</h3>
+<input type="text" id="newDishName" placeholder="Название (напр. Чай)">
+<input type="number" id="newDishPrice" placeholder="Цена по карте (напр. 50)" inputmode="numeric">
+<button class="btn-add" style="width:100%;margin-bottom:14px;padding:12px" onclick="addDish()">+ Добавить в меню</button>
+<div style="text-align:left;font-size:12px;color:#888;margin-bottom:6px">Текущие блюда:</div>
+<div id="manageMenuList" style="max-height:180px;overflow-y:auto;margin-bottom:14px"></div>
+<button style="background:#555;width:100%;padding:12px" onclick="closeMenuModal()">Закрыть</button>
+</div>
+</div>
+</div>
+
+<script>
+const AUTH_USER = "Pehotnaya39Chernovs";
+const AUTH_PASS = "15032017";
+const AUTH_KEY = "snt_cafe_auth_ok";
+
+function checkAuth() {
+  if (localStorage.getItem(AUTH_KEY) === "1") {
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('appWrap').style.display = 'block';
+  } else {
+    document.getElementById('authScreen').style.display = 'flex';
+    document.getElementById('appWrap').style.display = 'none';
+  }
+}
+
+function tryLogin() {
+  const u = document.getElementById('loginInput').value.trim();
+  const p = document.getElementById('passInput').value.trim();
+  if (u === AUTH_USER && p === AUTH_PASS) {
+    localStorage.setItem(AUTH_KEY, "1");
+    document.getElementById('authErr').textContent = "";
+    checkAuth();
+  } else {
+    document.getElementById('authErr').textContent = "Неверный логин или пароль";
+  }
+}
+
+function logout() {
+  localStorage.removeItem(AUTH_KEY);
+  document.getElementById('loginInput').value = "";
+  document.getElementById('passInput').value = "";
+  checkAuth();
+}
+
+let db = JSON.parse(localStorage.getItem('snt_cafe_db_v2')) || {
+  clients: { "АРТИЛЛЕРИСТОВ 23": { balance: 0, nfcId: "" } },
+  history: [],
+  menu: [{ name: "Бутерброд", price: 170 }]
+};
+if (!db.menu) {
+  db.menu = [{ name: "Бутерброд", price: 170 }];
+}
+let currentClient = Object.keys(db.clients)[0] || "";
+let currentAction = "";
+let currentPeriod = "month";
+let cart = [];
+
+function saveDB() {
+  localStorage.setItem('snt_cafe_db_v2', JSON.stringify(db));
+  render();
+}
+
+function getDT() {
+  const n = new Date();
+  const dd = String(n.getDate()).padStart(2, '0');
+  const mm = String(n.getMonth() + 1).padStart(2, '0');
+  const yy = n.getFullYear();
+  const hh = String(n.getHours()).padStart(2, '0');
+  const min = String(n.getMinutes()).padStart(2, '0');
+  return `${dd}.${mm}.${yy} ${hh}:${min}`;
+}
+
+function setPeriod(p) {
+  currentPeriod = p;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + p).classList.add('active');
+  render();
+}
+
+function getFiltered() {
+  const n = new Date();
+  return db.history.filter(i => {
+    let d = i.timestamp ? new Date(i.timestamp) : n;
+    if (!i.timestamp && i.datetime) {
+      const p = i.datetime.split(' ')[0].split('.');
+      if (p.length === 3) d = new Date(p[2], p[1] - 1, p[0]);
+    }
+    if (currentPeriod === 'month') {
+      return d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear();
+    }
+    if (currentPeriod === 'year') {
+      return d.getFullYear() === n.getFullYear();
+    }
+    return true;
+  });
+}
+
+function render() {
+  const s = document.getElementById('clientSelect');
+  s.innerHTML = "";
+  Object.keys(db.clients).forEach(k => {
+    const o = document.createElement('option');
+    o.value = k;
+    o.textContent = k + " (" + db.clients[k].balance + " ₽)";
+    if (k === currentClient) o.selected = true;
+    s.appendChild(o);
+  });
+
+  if (currentClient && db.clients[currentClient]) {
+    document.getElementById('clientName').textContent = currentClient;
+    document.getElementById('clientBalance').textContent = db.clients[currentClient].balance;
+  }
+
+  const mg = document.getElementById('menuGrid');
+  mg.innerHTML = db.menu.map((item, idx) => `<button class="btn-dish" onclick="addToCart(${idx})">+ ${item.name}<br><span style="font-size:16px">${item.price} ₽</span></button>`).join('');
+
+  updateCartBar();
+
+  const fh = getFiltered();
+  let sub = 0, add = 0;
+  fh.forEach(i => {
+    if (i.type === 'sub') sub += i.amount;
+    if (i.type === 'add') add += i.amount;
+  });
+
+  document.getElementById('sumSub').textContent = sub + " ₽";
+  document.getElementById('sumAdd').textContent = add + " ₽";
+
+  const onlySub = document.getElementById('onlySubCheck').checked;
+  const list = onlySub ? fh.filter(i => i.type === 'sub') : fh;
+  document.getElementById('totalCount').textContent = list.length + " зап.";
+
+  const hl = document.getElementById('historyList');
+  if (!list.length) {
+    hl.innerHTML = '<div style="text-align:center;color:#666;padding:16px">Нет записей</div>';
+    return;
+  }
+
+  hl.innerHTML = list.map(i => {
+    const act = i.type === 'add' ? 'пополнение' : 'списание';
+    const cls = i.type === 'add' ? 'log-plus' : 'log-minus';
+    return `<div class="log-item"><span class="log-client">${i.client}</span><span class="${cls}">${act} : ${i.method} : ${i.amount}Р : ${i.datetime}</span></div>`;
+  }).join('');
+}
+
+function addToCart(idx) {
+  const dish = db.menu[idx];
+  if (!dish) return;
+  const existing = cart.find(c => c.name === dish.name && c.price === dish.price);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({ name: dish.name, price: dish.price, qty: 1 });
+  }
+  updateCartBar();
+}
+
+function updateCartBar() {
+  const bar = document.getElementById('floatingCheck');
+  if (!cart.length) {
+    bar.style.display = 'none';
+    return;
+  }
+  let count = 0, total = 0;
+  cart.forEach(c => {
+    count += c.qty;
+    total += c.price * c.qty;
+  });
+  document.getElementById('checkCount').textContent = count;
+  document.getElementById('checkTotal').textContent = total;
+  bar.style.display = 'flex';
+}
+
+function openReceiptModal() {
+  if (!cart.length) return;
+  document.getElementById('receiptClient').textContent = currentClient;
+  document.getElementById('receiptDate').textContent = getDT();
+  renderReceiptItems();
+  document.getElementById('receiptModal').style.display = 'flex';
+}
+
+function closeReceiptModal() {
+  document.getElementById('receiptModal').style.display = 'none';
+}
+
+function printReceipt() {
+  document.getElementById('receiptDate').textContent = getDT();
+  window.print();
+}
+
+function renderReceiptItems() {
+  const container = document.getElementById('receiptItems');
+  let total = 0;
+  container.innerHTML = cart.map((c, i) => {
+    const sum = c.price * c.qty;
+    total += sum;
+    return `<div class="receipt-row"><div><b>${c.name}</b><br><small>${c.price} ₽ x ${c.qty}</small></div><div><b>${sum} ₽</b><button class="btn-qty" onclick="changeQty(${i}, -1)">-</button><button class="btn-qty" onclick="changeQty(${i}, 1)">+</button></div></div>`;
+  }).join('');
+  document.getElementById('receiptSum').textContent = total;
+}
+
+function changeQty(idx, delta) {
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) {
+    cart.splice(idx, 1);
+  }
+  updateCartBar();
+  if (!cart.length) {
+    closeReceiptModal();
+  } else {
+    renderReceiptItems();
+  }
+}
+
+function clearReceipt() {
+  cart = [];
+  updateCartBar();
+  closeReceiptModal();
+}
+
+function payReceipt() {
+  if (!cart.length) return;
+  let total = 0;
+  const descParts = [];
+  cart.forEach(c => {
+    total += c.price * c.qty;
+    descParts.push(c.qty > 1 ? `${c.name} x${c.qty}` : c.name);
+  });
+
+  if (db.clients[currentClient].balance < total) {
+    if (!confirm(`На карте ${db.clients[currentClient].balance} ₽, а чек на ${total} ₽. Уйти в минус?`)) return;
+  }
+
+  proc('sub', total, descParts.join(', '));
+  cart = [];
+  updateCartBar();
+  closeReceiptModal();
+}
+
+function openMenuModal() {
+  document.getElementById('newDishName').value = "";
+  document.getElementById('newDishPrice').value = "";
+  renderManageMenu();
+  document.getElementById('menuModal').style.display = 'flex';
+}
+
+function closeMenuModal() {
+  document.getElementById('menuModal').style.display = 'none';
+}
+
+function renderManageMenu() {
+  const ml = document.getElementById('manageMenuList');
+  ml.innerHTML = db.menu.map((item, idx) => `<div class="dish-manage-item"><span>${item.name} — <b>${item.price} ₽</b></span><button class="btn-del" onclick="deleteDish(${idx})">Удалить</button></div>`).join('');
+}
+
+function addDish() {
+  const name = document.getElementById('newDishName').value.trim();
+  const price = parseInt(document.getElementById('newDishPrice').value);
+  if (!name) return alert("Введите название блюда!");
+  if (!price || price <= 0) return alert("Введите цену!");
+  db.menu.push({ name: name, price: price });
+  saveDB();
+  renderManageMenu();
+  document.getElementById('newDishName').value = "";
+  document.getElementById('newDishPrice').value = "";
+}
+
+function deleteDish(idx) {
+  db.menu.splice(idx, 1);
+  saveDB();
+  renderManageMenu();
+}
+
+function selectClient() {
+  currentClient = document.getElementById('clientSelect').value;
+  render();
+}
+
+function addNewClient() {
+  const n = prompt("Улица и участок (напр. МЕДИКОВ 53):");
+  if (!n) return;
+  const c = n.trim().toUpperCase();
+  if (!db.clients[c]) db.clients[c] = { balance: 0, nfcId: "" };
+  currentClient = c;
+  saveDB();
+}
+
+function openModal(a) {
+  currentAction = a;
+  const m = document.getElementById('methodSelect');
+  m.innerHTML = "";
+  document.getElementById('modalTitle').textContent = (a === 'add' ? 'Пополнить: ' : 'Списать: ') + currentClient;
+  document.getElementById('confirmBtn').className = a === 'add' ? 'btn-add' : 'btn-sub';
+  const opts = a === 'add' ? ['очно (наличные)', 'перевод', 'бонус'] : ['касса (другое)', 'возврат'];
+  opts.forEach(val => {
+    const o = document.createElement('option');
+    o.value = val;
+    o.textContent = val;
+    m.appendChild(o);
+  });
+  document.getElementById('amountInput').value = "";
+  document.getElementById('amountModal').style.display = 'flex';
+  document.getElementById('amountInput').focus();
+}
+
+function closeModal() {
+  document.getElementById('amountModal').style.display = 'none';
+}
+
+function confirmAction() {
+  const v = parseInt(document.getElementById('amountInput').value);
+  if (!v || v <= 0) return alert("Введите сумму!");
+  const m = document.getElementById('methodSelect').value;
+  proc(currentAction, v, m);
+  closeModal();
+}
+
+function proc(t, a, m) {
+  if (t === 'add') db.clients[currentClient].balance += a;
+  else db.clients[currentClient].balance -= a;
+  db.history.unshift({
+    client: currentClient,
+    type: t,
+    method: m,
+    amount: a,
+    datetime: getDT(),
+    timestamp: Date.now()
+  });
+  saveDB();
+}
+
+function copyReport() {
+  const fh = getFiltered();
+  const onlySub = document.getElementById('onlySubCheck').checked;
+  const list = onlySub ? fh.filter(i => i.type === 'sub') : fh;
+  if (!list.length) return alert("Пусто!");
+  const pn = { month: "ЗА МЕСЯЦ", year: "ЗА ГОД", all: "ЗА ВСЁ ВРЕМЯ" };
+  const sSub = document.getElementById('sumSub').textContent;
+  const sAdd = document.getElementById('sumAdd').textContent;
+  const head = "ОТЧЕТ (" + pn[currentPeriod] + ") | Списано: " + sSub + " | Пополнено: " + sAdd + "\n";
+  const body = list.map(i => {
+    const act = i.type === 'add' ? 'пополнение' : 'списание';
+    return i.client + " | " + act + " : " + i.method + " : " + i.amount + "Р : " + i.datetime;
+  }).join('\n');
+  navigator.clipboard.writeText(head + body).then(() => alert("Скопировано!"));
+}
+
+function clearHistory() {
+  if (!confirm("Точно удалить всю историю операций?")) return;
+  db.history = [];
+  if (confirm("Также обнулить балансы на всех картах? (Нажмите «Отмена», если нужно стереть только список операций)")) {
+    Object.keys(db.clients).forEach(k => {
+      db.clients[k].balance = 0;
+    });
+  }
+  saveDB();
+  alert("Готово! История очищена.");
+}
+
+async function scanNFC() {
+  if (!('NDEFReader' in window)) {
+    return alert("Для NFC откройте сайт по ссылке https:// в Chrome на Android.");
+  }
+  try {
+    const ndef = new NDEFReader();
+    await ndef.scan();
+    alert("Приложите карту к телефону...");
+    ndef.onreading = e => {
+      const s = e.serialNumber;
+      const f = Object.keys(db.clients).find(k => db.clients[k].nfcId === s);
+      if (f) {
+        currentClient = f;
+        saveDB();
+        alert("Карта: " + f);
+      } else if (confirm("Привязать новую карту к " + currentClient + "?")) {
+        db.clients[currentClient].nfcId = s;
+        saveDB();
+        alert("Привязано!");
+      }
+    };
+  } catch (err) {
+    alert("Ошибка NFC: " + err);
+  }
+}
+
+checkAuth();
+render();
+</script>
+</body>
+</html>
